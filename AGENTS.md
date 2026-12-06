@@ -23,7 +23,7 @@ Both must pass locally and in CI (matrix: Swift 5.10, 6.0, latest) before a PR i
 5. **Swift 5.10+ / Swift 6:** the package must build on Swift 5.10, 6.0 and latest. `Package.swift` uses tools 5.10; `Package@swift-6.0.swift` enables language mode 6 (complete strict concurrency). Wrap Swift 6-only syntax (e.g. typed throws) in `#if compiler(>=6.0)`. Zero warnings. All public types are `Sendable`. No `@unchecked Sendable`, `nonisolated(unsafe)` or `@preconcurrency import` without maintainer approval and a justifying comment.
 6. **No force unwraps, `try!`, `print` or `NSLog` in `Sources/`.**
 7. **HTTPS only** to `https://api.razorpay.com`; never disable TLS verification.
-8. **Dependencies:** only AsyncHTTPClient, swift-nio, swift-crypto, swift-docc-plugin (Vapor only in the optional `Razorpay` integration target, pending ADR-0001). Anything else needs approval.
+8. **Dependencies:** only AsyncHTTPClient, swift-nio, swift-crypto, multipart-kit (maintainer-approved standalone `vapor/multipart-kit` for `multipart/form-data` serialization, no Vapor framework dependency), swift-docc-plugin (Vapor only in the optional `Razorpay` integration target, pending ADR-0001). Anything else needs approval.
 
 ## API and SemVer
 - Every `public` symbol is API contract and needs DocC with a link to https://razorpay.com/docs/api.

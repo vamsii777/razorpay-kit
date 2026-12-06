@@ -9,6 +9,7 @@ let core: [Target.Dependency] = [
     .product(name: "NIOCore", package: "swift-nio"),
     .product(name: "NIOHTTP1", package: "swift-nio"),
     .product(name: "NIOFoundationCompat", package: "swift-nio"),
+    .product(name: "MultipartKit", package: "multipart-kit"),
 ]
 
 /// Feature modules: (name, dependencies on other Razorpay modules).
@@ -49,6 +50,7 @@ let package = Package(
         .package(url: "https://github.com/swift-server/async-http-client.git", from: "1.1.0"),
         .package(url: "https://github.com/apple/swift-nio.git", from: "2.62.0"),
         .package(url: "https://github.com/apple/swift-crypto.git", "3.0.0"..<"5.0.0"),
+        .package(url: "https://github.com/vapor/multipart-kit.git", from: "4.7.0"),
     ],
     targets: [
         .target(name: "RazorpayCore", dependencies: core, swiftSettings: swiftSettings),

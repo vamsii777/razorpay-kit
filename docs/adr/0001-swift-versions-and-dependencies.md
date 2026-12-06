@@ -32,7 +32,8 @@ dependency. Revisit only with a concrete justification in a new ADR.
 
 ### 4. Vapor
 - **The package does not depend on Vapor.** `RazorpayKit` depends only on AsyncHTTPClient,
-  swift-nio and swift-crypto.
+  swift-nio, swift-crypto, and the standalone `vapor/multipart-kit` package (maintainer-approved
+  for RFC 7578 `multipart/form-data` serialization; it has no dependency on Vapor).
 - Updated for beta.1 (#49): the optional `Razorpay` integration target, its product and tests
   were removed, together with the Vapor dependency. Vapor apps use `RazorpayKit` directly. The
   DocC article `Vapor.md` and the README show the few lines of storage and webhook-route code.
