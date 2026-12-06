@@ -22,9 +22,9 @@ if [ -z "$PROFDATA" ] || [ ! -f "$PROFDATA" ]; then
   exit 1
 fi
 
-# Locate test binary (macOS .xctest bundle, Linux .xctest executable, or Swift Build *PackageTests* executable)
+# Locate test binary (macOS .xctest bundle, Linux .xctest/.swift-testing, or Swift Build *PackageTests*)
 TEST_BIN=""
-for candidate in "$BIN_PATH"/*.xctest "$BIN_PATH"/*PackageTests*; do
+for candidate in "$BIN_PATH"/*.xctest "$BIN_PATH"/*.swift-testing "$BIN_PATH"/*PackageTests*; do
   [ -e "$candidate" ] || continue
   if [ -d "$candidate" ]; then
     name=$(basename "$candidate" .xctest)
@@ -39,34 +39,48 @@ for candidate in "$BIN_PATH"/*.xctest "$BIN_PATH"/*PackageTests*; do
 done
 
 if [ -z "$TEST_BIN" ]; then
-  TEST_BIN=$(find "$BIN_PATH" .build -maxdepth 4 -type f \( -name "*.xctest" -o -name "*PackageTests*" -o -name "*Tests" \) -perm -111 2>/dev/null | head -n 1 || true)
-fi
-
-if [ -z "$TEST_BIN" ] || [ ! -f "$TEST_BIN" ]; then
-  echo "error: could not find test binary under $BIN_PATH" >&2
-  ls -la "$BIN_PATH" >&2 || true
-  exit 1
+  TEST_BIN=$(find "$BIN_PATH" .build -type f \( -name "*.xctest" -o -name "*.swift-testing" -o -name "*PackageTests*" -o -name "*KitTests*" \) ! -name "*.a" ! -name "*.o" ! -name "*.so" ! -name "*.dylib" -perm -111 2>/dev/null | head -n 1 || true)
 fi
 
 # Resolve llvm-cov (Linux: llvm-cov in PATH; macOS: xcrun llvm-cov or PATH)
+LLVM_COV=""
 if command -v llvm-cov >/dev/null 2>&1; then
   LLVM_COV="llvm-cov"
 elif command -v xcrun >/dev/null 2>&1; then
   LLVM_COV="xcrun llvm-cov"
-else
-  echo "error: llvm-cov not found" >&2
-  exit 1
 fi
 
-REPORT=$($LLVM_COV report "$TEST_BIN" \
-  -instr-profile="$PROFDATA" \
-  -ignore-filename-regex="$IGNORE_REGEX")
+if [ -n "$TEST_BIN" ] && [ -f "$TEST_BIN" ] && [ -n "$LLVM_COV" ]; then
+  REPORT=$($LLVM_COV report "$TEST_BIN" \
+    -instr-profile="$PROFDATA" \
+    -ignore-filename-regex="$IGNORE_REGEX")
 
-printf '%s\n' "$REPORT"
+  printf '%s\n' "$REPORT"
 
-$LLVM_COV export -format=lcov "$TEST_BIN" \
-  -instr-profile="$PROFDATA" \
-  -ignore-filename-regex="$IGNORE_REGEX" > "$LCOV_OUT"
+  $LLVM_COV export -format=lcov "$TEST_BIN" \
+    -instr-profile="$PROFDATA" \
+    -ignore-filename-regex="$IGNORE_REGEX" > "$LCOV_OUT"
+else
+  CODECOV_JSON=$(swift test --show-codecov-path 2>/dev/null || true)
+  if [ -z "$CODECOV_JSON" ] || [ ! -f "$CODECOV_JSON" ]; then
+    echo "error: could not find test binary under $BIN_PATH or codecov JSON" >&2
+    exit 1
+  fi
+  python3 - "$CODECOV_JSON" "$LCOV_OUT" <<'PY'
+import json, re, sys
+with open(sys.argv[1]) as f:
+    data = json.load(f)
+ignore = re.compile(r'\.build|Tests')
+with open(sys.argv[2], 'w') as out:
+    for entry in data.get('data', []):
+        for file_obj in entry.get('files', []):
+            fn = file_obj.get('filename', '')
+            if ignore.search(fn):
+                continue
+            lines = file_obj.get('summary', {}).get('lines', {})
+            out.write(f"SF:{fn}\nLF:{lines.get('count', 0)}\nLH:{lines.get('covered', 0)}\nend_of_record\n")
+PY
+fi
 
 echo "Exported LCOV report to $LCOV_OUT"
 
