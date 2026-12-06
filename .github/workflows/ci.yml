@@ -56,3 +56,44 @@ jobs:
         env:
           RUN_TESTS: ${{ matrix.test && '1' || '0' }}
         run: ./scripts/ci.sh
+
+  coverage:
+    name: Coverage (${{ matrix.name }})
+    if: github.event_name != 'pull_request' || github.head_ref != 'new-api'
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            os: ubuntu-latest
+            container: swift:latest
+          - name: macOS
+            os: macos-latest
+            container: null
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Swift version key
+        id: swift
+        run: echo "version=$(swift --version 2>&1 | head -n1 | tr -c 'A-Za-z0-9.' '-')" >> "$GITHUB_OUTPUT"
+      - name: Cache .build and SwiftPM
+        uses: actions/cache@v4
+        with:
+          path: |
+            .build
+            ~/.cache/org.swift.swiftpm
+          key: spm-cov-${{ runner.os }}-${{ steps.swift.outputs.version }}-${{ hashFiles('Package.resolved', 'Package.swift', 'Package@swift-*.swift') }}
+          restore-keys: |
+            spm-cov-${{ runner.os }}-${{ steps.swift.outputs.version }}-
+      - name: Run tests with coverage
+        run: ./scripts/coverage.sh lcov.info
+      - name: Upload lcov.info artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lcov-${{ matrix.name }}
+          path: lcov.info
+          if-no-files-found: error
