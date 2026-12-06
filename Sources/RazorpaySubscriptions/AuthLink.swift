@@ -11,7 +11,7 @@ public struct AuthLink: Sendable, Hashable, Identifiable, Codable {
     public let customerID: CustomerID?
     public let orderID: OrderID?
     public let status: Status
-    public let shortURL: URL?
+    public let shortURL: String?
     public let amount: Money
     public let amountPaid: Money
     public let amountDue: Money
@@ -196,7 +196,7 @@ public struct AuthLink: Sendable, Hashable, Identifiable, Codable {
         customerID = try c.decodeIfPresent(CustomerID.self, forKey: .customerID)
         orderID = try c.decodeIfPresent(OrderID.self, forKey: .orderID)
         status = try c.decode(Status.self, forKey: .status)
-        shortURL = try c.decodeIfPresent(URL.self, forKey: .shortURL)
+        shortURL = try c.decodeIfPresent(String.self, forKey: .shortURL)
         amount = try c.decodeMoney(.amount, currency: currency)
         amountPaid = try c.decodeMoneyIfPresent(.amountPaid, currency: currency) ?? Money(amount: 0, currency: currency)
         amountDue = try c.decodeMoneyIfPresent(.amountDue, currency: currency) ?? Money(amount: amount.amount - amountPaid.amount, currency: currency)

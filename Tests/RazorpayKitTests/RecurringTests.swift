@@ -133,7 +133,7 @@ struct RecurringTests {
         ))
         #expect(created.id == "inv_TEST000001")
         #expect(created.status == .issued)
-        #expect(created.shortURL?.absoluteString == "https://rzp.io/i/testauth")
+        #expect(created.shortURL == "https://rzp.io/i/testauth")
         #expect(try RazorpayCoding.decoder.decode(AuthLink.self, from: RazorpayCoding.encoder.encode(created)) == created)
 
         let cancelled = try await rzp.subscriptions.cancelAuthLink("inv_TEST000001")

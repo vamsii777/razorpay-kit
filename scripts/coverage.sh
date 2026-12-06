@@ -14,17 +14,17 @@ BIN_PATH=$(swift build --show-bin-path)
 PROFDATA="$BIN_PATH/codecov/default.profdata"
 
 if [ ! -f "$PROFDATA" ]; then
-  PROFDATA=$(find "$BIN_PATH" -name "default.profdata" 2>/dev/null | head -n 1 || true)
+  PROFDATA=$(find "$BIN_PATH" .build -name "default.profdata" 2>/dev/null | head -n 1 || true)
 fi
 
 if [ -z "$PROFDATA" ] || [ ! -f "$PROFDATA" ]; then
-  echo "error: could not find default.profdata under $BIN_PATH" >&2
+  echo "error: could not find default.profdata under $BIN_PATH or .build" >&2
   exit 1
 fi
 
-# Locate test binary (macOS .xctest bundle vs Linux .xctest executable)
+# Locate test binary (macOS .xctest bundle, Linux .xctest executable, or Swift Build *PackageTests* executable)
 TEST_BIN=""
-for candidate in "$BIN_PATH"/*.xctest; do
+for candidate in "$BIN_PATH"/*.xctest "$BIN_PATH"/*PackageTests*; do
   [ -e "$candidate" ] || continue
   if [ -d "$candidate" ]; then
     name=$(basename "$candidate" .xctest)
@@ -32,14 +32,19 @@ for candidate in "$BIN_PATH"/*.xctest; do
       TEST_BIN="$candidate/Contents/MacOS/$name"
       break
     fi
-  elif [ -f "$candidate" ]; then
+  elif [ -f "$candidate" ] && [ -x "$candidate" ]; then
     TEST_BIN="$candidate"
     break
   fi
 done
 
+if [ -z "$TEST_BIN" ]; then
+  TEST_BIN=$(find "$BIN_PATH" .build -maxdepth 4 -type f \( -name "*.xctest" -o -name "*PackageTests*" -o -name "*Tests" \) -perm -111 2>/dev/null | head -n 1 || true)
+fi
+
 if [ -z "$TEST_BIN" ] || [ ! -f "$TEST_BIN" ]; then
   echo "error: could not find test binary under $BIN_PATH" >&2
+  ls -la "$BIN_PATH" >&2 || true
   exit 1
 fi
 
