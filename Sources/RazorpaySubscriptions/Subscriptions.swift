@@ -107,6 +107,18 @@ extension RazorpayClient.Subscriptions {
         public func deleteOffer(_ offer: OfferID, from id: Subscription.ID, options: RequestOptions = .init()) async throws(RazorpayError) -> Subscription {
             try await handler.perform(.DELETE, "/v1/subscriptions/\(id.pathComponent().get())/\(offer.pathComponent().get())", options: options)
         }
+
+        /// Creates a registration / auth link for recurring mandates (eMandate, UPI Autopay, NACH, Card).
+        /// See https://razorpay.com/docs/api/payments/recurring-payments/auth-links/create/.
+        public func createAuthLink(_ link: AuthLink.Create, options: RequestOptions = .init()) async throws(RazorpayError) -> AuthLink {
+            try await handler.perform(.POST, "/v1/subscription_registration/auth_links", body: link, options: options)
+        }
+
+        /// Cancels a registration / auth link (`POST /v1/invoices/{id}/cancel`).
+        /// See https://razorpay.com/docs/api/payments/recurring-payments/auth-links/cancel/.
+        public func cancelAuthLink(_ id: AuthLink.ID, options: RequestOptions = .init()) async throws(RazorpayError) -> AuthLink {
+            try await handler.perform(.POST, "/v1/invoices/\(id.pathComponent().get())/cancel", options: options)
+        }
 }
 #else
 extension RazorpayClient.Plans {
@@ -176,6 +188,18 @@ extension RazorpayClient.Subscriptions {
         /// Removes an offer from a subscription.
         public func deleteOffer(_ offer: OfferID, from id: Subscription.ID, options: RequestOptions = .init()) async throws -> Subscription {
             try await handler.perform(.DELETE, "/v1/subscriptions/\(id.pathComponent().get())/\(offer.pathComponent().get())", options: options)
+        }
+
+        /// Creates a registration / auth link for recurring mandates (eMandate, UPI Autopay, NACH, Card).
+        /// See https://razorpay.com/docs/api/payments/recurring-payments/auth-links/create/.
+        public func createAuthLink(_ link: AuthLink.Create, options: RequestOptions = .init()) async throws -> AuthLink {
+            try await handler.perform(.POST, "/v1/subscription_registration/auth_links", body: link, options: options)
+        }
+
+        /// Cancels a registration / auth link (`POST /v1/invoices/{id}/cancel`).
+        /// See https://razorpay.com/docs/api/payments/recurring-payments/auth-links/cancel/.
+        public func cancelAuthLink(_ id: AuthLink.ID, options: RequestOptions = .init()) async throws -> AuthLink {
+            try await handler.perform(.POST, "/v1/invoices/\(id.pathComponent().get())/cancel", options: options)
         }
 }
 #endif

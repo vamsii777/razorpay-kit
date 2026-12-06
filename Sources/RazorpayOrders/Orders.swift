@@ -38,6 +38,12 @@ extension RazorpayClient.Orders {
         public func payments(of id: Order.ID, options: RequestOptions = .init()) async throws(RazorpayError) -> [Payment] {
             try await handler.perform(.GET, "/v1/orders/\(id.pathComponent().get())/payments", options: options, as: RazorpayCollection<Payment>.self).items
         }
+
+        /// Sends a pre-debit notification for a recurring payment order.
+        /// See https://razorpay.com/docs/api/payments/recurring-payments/.
+        public func notify(_ id: Order.ID, _ notification: Order.Notification = .init(), options: RequestOptions = .init()) async throws(RazorpayError) -> Order.NotificationResult {
+            try await handler.perform(.POST, "/v1/orders/\(id.pathComponent().get())/notify", body: notification, options: options)
+        }
 }
 #else
 extension RazorpayClient.Orders {
@@ -64,6 +70,12 @@ extension RazorpayClient.Orders {
         /// Fetches every payment attempt on an order.
         public func payments(of id: Order.ID, options: RequestOptions = .init()) async throws -> [Payment] {
             try await handler.perform(.GET, "/v1/orders/\(id.pathComponent().get())/payments", options: options, as: RazorpayCollection<Payment>.self).items
+        }
+
+        /// Sends a pre-debit notification for a recurring payment order.
+        /// See https://razorpay.com/docs/api/payments/recurring-payments/.
+        public func notify(_ id: Order.ID, _ notification: Order.Notification = .init(), options: RequestOptions = .init()) async throws -> Order.NotificationResult {
+            try await handler.perform(.POST, "/v1/orders/\(id.pathComponent().get())/notify", body: notification, options: options)
         }
 }
 #endif

@@ -29,6 +29,8 @@ public enum WebhookEvent: Sendable, Hashable {
     case paymentCaptured(Payment)
     case paymentFailed(Payment)
     case orderPaid(Order, Payment)
+    case orderNotificationDelivered(Order, Token?)
+    case orderNotificationFailed(Order, Token?)
     case refundCreated(Refund)
     case refundProcessed(Refund)
     case refundFailed(Refund)
@@ -87,6 +89,8 @@ public enum WebhookEvent: Sendable, Hashable {
         case .paymentCaptured: return RazorpayWebhook.Name.paymentCaptured.rawValue
         case .paymentFailed: return RazorpayWebhook.Name.paymentFailed.rawValue
         case .orderPaid: return RazorpayWebhook.Name.orderPaid.rawValue
+        case .orderNotificationDelivered: return RazorpayWebhook.Name.orderNotificationDelivered.rawValue
+        case .orderNotificationFailed: return RazorpayWebhook.Name.orderNotificationFailed.rawValue
         case .refundCreated: return RazorpayWebhook.Name.refundCreated.rawValue
         case .refundProcessed: return RazorpayWebhook.Name.refundProcessed.rawValue
         case .refundFailed: return RazorpayWebhook.Name.refundFailed.rawValue
@@ -168,6 +172,8 @@ public enum WebhookEvent: Sendable, Hashable {
         case .paymentCaptured: return e(Payment.self).map(Self.paymentCaptured)
         case .paymentFailed: return e(Payment.self).map(Self.paymentFailed)
         case .orderPaid: return e(Order.self).flatMap { order in e(Payment.self).map { .orderPaid(order, $0) } }
+        case .orderNotificationDelivered: return e(Order.self).flatMap { order in o(Token.self).map { .orderNotificationDelivered(order, $0) } }
+        case .orderNotificationFailed: return e(Order.self).flatMap { order in o(Token.self).map { .orderNotificationFailed(order, $0) } }
         case .refundCreated: return e(Refund.self).map(Self.refundCreated)
         case .refundProcessed: return e(Refund.self).map(Self.refundProcessed)
         case .refundFailed: return e(Refund.self).map(Self.refundFailed)

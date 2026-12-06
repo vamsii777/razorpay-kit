@@ -148,3 +148,146 @@ public struct DeletionResult: Sendable, Hashable, Codable {
     public let deleted: Bool
     public init(deleted: Bool) { self.deleted = deleted }
 }
+
+extension Token {
+    /// Request body for `tokens.create(_:options:)` (`POST /v1/tokens`).
+    /// See https://razorpay.com/docs/api/payments/tokens/create-token/.
+    public struct Create: Sendable, Hashable, Encodable {
+        public var customerID: CustomerID?
+        public var method: Payment.Method
+        public var card: CardInput?
+        public var vpa: VPAInput?
+        public var bankAccount: BankAccountInput?
+        public var authType: String?
+        public var maxAmount: Int?
+        public var expireAt: Date?
+        public var frequency: String?
+        public var notes: Notes
+
+        /// Card details for card tokenisation.
+        public struct CardInput: Sendable, Hashable, Encodable {
+            public var number: String
+            public var expiryMonth: Int
+            public var expiryYear: Int
+            public var cvv: String?
+            public var name: String?
+
+            public init(number: String, expiryMonth: Int, expiryYear: Int, cvv: String? = nil, name: String? = nil) {
+                self.number = number
+                self.expiryMonth = expiryMonth
+                self.expiryYear = expiryYear
+                self.cvv = cvv
+                self.name = name
+            }
+
+            enum CodingKeys: String, CodingKey {
+                case number, expiryMonth = "expiry_month", expiryYear = "expiry_year", cvv, name
+            }
+        }
+
+        /// VPA details for UPI token creation.
+        public struct VPAInput: Sendable, Hashable, Encodable {
+            public var username: String
+            public var handle: String
+            public var name: String?
+
+            public init(username: String, handle: String, name: String? = nil) {
+                self.username = username
+                self.handle = handle
+                self.name = name
+            }
+        }
+
+        /// Bank account details for eMandate/NACH token creation.
+        public struct BankAccountInput: Sendable, Hashable, Encodable {
+            public var beneficiaryName: String?
+            public var accountNumber: String?
+            public var accountType: String?
+            public var ifscCode: String?
+
+            public init(beneficiaryName: String? = nil, accountNumber: String? = nil, accountType: String? = nil, ifscCode: String? = nil) {
+                self.beneficiaryName = beneficiaryName
+                self.accountNumber = accountNumber
+                self.accountType = accountType
+                self.ifscCode = ifscCode
+            }
+
+            enum CodingKeys: String, CodingKey {
+                case beneficiaryName = "beneficiary_name", accountNumber = "account_number"
+                case accountType = "account_type", ifscCode = "ifsc_code"
+            }
+        }
+
+        public init(customerID: CustomerID? = nil, method: Payment.Method, card: CardInput? = nil,
+                    vpa: VPAInput? = nil, bankAccount: BankAccountInput? = nil, authType: String? = nil,
+                    maxAmount: Int? = nil, expireAt: Date? = nil, frequency: String? = nil, notes: Notes = [:]) {
+            self.customerID = customerID
+            self.method = method
+            self.card = card
+            self.vpa = vpa
+            self.bankAccount = bankAccount
+            self.authType = authType
+            self.maxAmount = maxAmount
+            self.expireAt = expireAt
+            self.frequency = frequency
+            self.notes = notes
+        }
+
+        enum CodingKeys: String, CodingKey {
+            case customerID = "customer_id", method, card, vpa, bankAccount = "bank_account"
+            case authType = "auth_type", maxAmount = "max_amount", expireAt = "expire_at", frequency, notes
+        }
+
+        public func encode(to encoder: any Encoder) throws {
+            var c = encoder.container(keyedBy: CodingKeys.self)
+            try c.encodeIfPresent(customerID, forKey: .customerID)
+            try c.encode(method, forKey: .method)
+            try c.encodeIfPresent(card, forKey: .card)
+            try c.encodeIfPresent(vpa, forKey: .vpa)
+            try c.encodeIfPresent(bankAccount, forKey: .bankAccount)
+            try c.encodeIfPresent(authType, forKey: .authType)
+            try c.encodeIfPresent(maxAmount, forKey: .maxAmount)
+            try c.encodeIfPresent(expireAt, forKey: .expireAt)
+            try c.encodeIfPresent(frequency, forKey: .frequency)
+            if !notes.isEmpty { try c.encode(notes, forKey: .notes) }
+        }
+    }
+
+    /// Request body for `tokens.transactionalData(_:options:)` (`POST /v1/tokens/service_provider_tokens/token_transactional_data`).
+    /// See https://razorpay.com/docs/api/payments/tokens/fetch-token-transactional-data/.
+    public struct TransactionalDataRequest: Sendable, Hashable, Encodable {
+        public var token: String
+        public var amount: Int?
+        public var currency: Currency?
+        public var recurring: Bool?
+
+        public init(token: String, amount: Int? = nil, currency: Currency? = nil, recurring: Bool? = nil) {
+            self.token = token
+            self.amount = amount
+            self.currency = currency
+            self.recurring = recurring
+        }
+    }
+
+    /// Cryptogram and network token transactional data returned by `POST /v1/tokens/service_provider_tokens/token_transactional_data`.
+    /// See https://razorpay.com/docs/api/payments/tokens/fetch-token-transactional-data/.
+    public struct TransactionalData: Sendable, Hashable, Codable {
+        public let id: String?
+        public let token: String?
+        public let method: Payment.Method?
+        public let tokenIIN: String?
+        public let cryptogram: String?
+        public let eci: String?
+        public let cvv: String?
+        public let tokenExpiryMonth: String?
+        public let tokenExpiryYear: String?
+        public let provider: String?
+        public let status: Status?
+
+        enum CodingKeys: String, CodingKey {
+            case id, token, method, tokenIIN = "token_iin", cryptogram, eci, cvv
+            case tokenExpiryMonth = "token_expiry_month", tokenExpiryYear = "token_expiry_year"
+            case provider, status
+        }
+    }
+}
