@@ -24,25 +24,27 @@ let order = try await razorpay.orders.create(.init(amount: .inr(rupees: 499)))
 
 | Product | Namespaces | Depends on |
 | --- | --- | --- |
-| `RazorpayCore` | `raw`, shared types | AsyncHTTPClient, SwiftNIO |
+| `RazorpayCore` | `raw`, multipart, shared types | AsyncHTTPClient, SwiftNIO, MultipartKit |
 | `RazorpayVerification` | `webhooks`, `verify(_:)` | Core, swift-crypto |
 | `RazorpayPayments` | `payments` (incl. downtimes, OTP, VPA, methods) | Core |
 | `RazorpayOrders` | `orders` | Payments |
 | `RazorpayRefunds` | `refunds`, `payments.refund` | Payments |
-| `RazorpayCustomers` | `customers` (incl. bank accounts) | Core |
+| `RazorpayCustomers` | `customers` (incl. bank accounts, eligibility) | Core |
 | `RazorpayTokens` | `tokens` | Payments |
 | `RazorpayCards` | `cards` | Payments |
 | `RazorpayPaymentLinks` | `paymentLinks` | Core |
 | `RazorpayQRCodes` | `qrCodes` | Payments |
-| `RazorpayRoute` | `transfers`, `linkedAccounts` | Core |
+| `RazorpayRoute` | `transfers`, `linkedAccounts` (incl. docs) | Core |
 | `RazorpaySmartCollect` | `virtualAccounts`, `fundAccounts` | Payments |
 | `RazorpayItems` | `items` | Core |
 | `RazorpayInvoices` | `invoices` | Core |
-| `RazorpaySubscriptions` | `plans`, `subscriptions` | Items |
+| `RazorpaySubscriptions` | `plans`, `subscriptions`, auth links | Items |
 | `RazorpayAddons` | `addons` | Items |
 | `RazorpayProducts` | `accountProducts` | Core |
 | `RazorpaySettlements` | `settlements`, `iins` | Core |
 | `RazorpayPartners` | `accounts`, `webhookEndpoints` | Core |
+| `RazorpayDocuments` | `documents` (multipart upload & fetch) | Core |
+| `RazorpayDisputes` | `disputes` (list, fetch, accept, contest) | Documents, Payments |
 | `RazorpayLegacy` | deprecated `client.payment`, `client.order`, … | Core |
 
 Picking fewer modules compiles less code and skips swift-crypto unless you verify signatures.

@@ -12,18 +12,20 @@ You can add RazorpayKit to your project via Swift Package Manager (SPM) by addin
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/vamsii777/razorpay-kit.git", from: "0.0.11")
+    .package(url: "https://github.com/vamsii777/razorpay-kit.git", from: "1.0.0")
 ]
 ```
 
 
 ### Modules
 
-Depend on `RazorpayKit` for everything, or on single areas such as `RazorpayPayments`, `RazorpayOrders`,
-`RazorpayRefunds`, `RazorpayCustomers`, `RazorpayTokens`, `RazorpayCards`, `RazorpayPaymentLinks`, `RazorpayQRCodes`,
-`RazorpayRoute`, `RazorpaySmartCollect`, `RazorpayItems`, `RazorpayInvoices`, `RazorpaySubscriptions`, `RazorpayAddons`,
-`RazorpayProducts`, `RazorpaySettlements`, `RazorpayPartners` and `RazorpayVerification` (signatures and webhooks). Each adds its namespace to
-the same `RazorpayClient`. See the "Choosing modules" DocC article.
+Depend on `RazorpayKit` for everything (all 23 modules), or on single areas such as `RazorpayCore`,
+`RazorpayVerification` (signatures and webhooks), `RazorpayPayments`, `RazorpayOrders`,
+`RazorpayRefunds`, `RazorpayCustomers`, `RazorpayTokens`, `RazorpayCards`, `RazorpayPaymentLinks`,
+`RazorpayQRCodes`, `RazorpayRoute`, `RazorpaySmartCollect`, `RazorpayItems`, `RazorpayInvoices`,
+`RazorpaySubscriptions`, `RazorpayAddons`, `RazorpayProducts`, `RazorpaySettlements`,
+`RazorpayPartners`, `RazorpayDocuments`, `RazorpayDisputes`, and `RazorpayLegacy` (deprecated).
+Each adds its namespace to the same `RazorpayClient`. See the "Choosing modules" DocC article.
 
 ## Quick start (1.0)
 
@@ -73,7 +75,7 @@ Initialize the `RazorpayClient` with your Razorpay API key, secret, and environm
 
 ```swift
 let httpClient = HTTPClient(...)
-let razorpay = RazorpayClient(httpClient: httpClient, key: "rzp_test_12345", secret: "your_secret")
+let razorpay = RazorpayClient(httpClient: httpClient, key: "rzp_test_XXXXXXXX", secret: "your_secret_placeholder")
 ```
 
 And now you have access to the APIs via `razorpay`.
@@ -111,35 +113,41 @@ let subscription = try await razorpayClient.subscription.fetch(subscriptionID: s
 print("Fetched Subscription: \(subscription)")
 ```
 
-## What's Implemented
+## Key Features (1.0.0)
 
-### Core Resources
-* [x] **Accounts**
-* [x] **Addons**
-* [x] **Cards**
-* [x] **Customers**
-* [x] **Fund Accounts**
-* [x] **IIN (Issuer Identification Number)**
-* [x] **Invoices**
-* [x] **Items**
-* [x] **Orders**
-* [x] **Payments**
-* [x] **Payment Links**
-* [x] **Products**
-* [x] **QR Codes**
-* [x] **Refunds**
-* [x] **Settlements**
-* [x] **Stakeholders**
-* [x] **Subscriptions**
-* [x] **Tokens**
-* [x] **Transfers**
-* [x] **Virtual Accounts**
-* [x] **Webhooks**
+- **Error Handling & Typed Throws:** Every API failure maps to a single exhaustive `RazorpayError` enum (`.api`, `.decoding`, `.transport`, `.signatureMismatch`, `.invalidRequest`). On Swift 6+, public APIs declare `throws(RazorpayError)`; on Swift 5.10, they throw only `RazorpayError`.
+- **Signature Verification:** Constant-time HMAC-SHA256 verification via `swift-crypto` for Webhooks (verified against raw body bytes), Checkout, Subscriptions, and Payment Links.
+- **Recurring & Auto-Debit:** Full support for eMandate, UPI Autopay, NACH, Auth Links (`subscriptions.createAuthLink` / `cancelAuthLink`), pre-debit notifications (`orders.notify`), and Token lifecycle (`create`, `fetch`, `pause`, `resume`, `cancel`, `delete`, `transactionalData`).
+- **Multipart File Uploads:** RFC 7578 `multipart/form-data` uploads powered by standalone `vapor/multipart-kit` (zero Vapor framework dependency) with CRLF header-injection protection, used by `RazorpayDocuments` (`POST /v1/documents`) and `RazorpayRoute` account/stakeholder document uploads.
+- **SemVer 1.0.0 Promise:** Starting at `1.0.0`, minor releases are strictly additive. Existing typed APIs are never removed or changed incompatibly without a major release and at least one minor deprecation cycle.
 
-### Additional Features
-* [x] **Authentication**: Securely authenticate using your Razorpay key and secret.
-* [x] **Headers Management**: Customize request headers for special use cases such as idempotent requests.
-* [x] **Asynchronous API Calls**: Support for Swift's modern async/await pattern for clean and simple asynchronous API calls.
+## Razorpay API Coverage Matrix
+
+| API Area | Module | Typed API | Webhooks |
+| --- | --- | --- | --- |
+| Core, Raw Escape Hatch & Multipart | `RazorpayCore` | Yes | — |
+| Signature & Webhook Verification | `RazorpayVerification` | Yes | Envelope + HMAC-SHA256 |
+| Payments (Capture, OTP, VPA, Downtimes, Methods) | `RazorpayPayments` | Yes | `payment.*`, `payment.downtime.*` |
+| Orders (Create, Token/Mandate Options, Pre-Debit Notify) | `RazorpayOrders` | Yes | `order.paid`, `order.notification.*` |
+| Refunds | `RazorpayRefunds` | Yes | `refund.*` |
+| Customers (Bank Accounts & Eligibility) | `RazorpayCustomers` | Yes | — |
+| Tokens (eMandate, UPI Autopay, NACH, Lifecycle) | `RazorpayTokens` | Yes | `token.*` |
+| Cards | `RazorpayCards` | Yes | — |
+| Payment Links | `RazorpayPaymentLinks` | Yes | `payment_link.*` |
+| QR Codes | `RazorpayQRCodes` | Yes | `qr_code.*` |
+| Route (Transfers, Linked Accounts, Stakeholders & Docs) | `RazorpayRoute` | Yes | `transfer.*` |
+| Smart Collect (Virtual Accounts & Fund Accounts) | `RazorpaySmartCollect` | Yes | `virtual_account.*` |
+| Items | `RazorpayItems` | Yes | — |
+| Invoices | `RazorpayInvoices` | Yes | `invoice.*` |
+| Subscriptions, Plans & Auth Links | `RazorpaySubscriptions` | Yes | `subscription.*` |
+| Addons | `RazorpayAddons` | Yes | — |
+| Partner Product Configuration | `RazorpayProducts` | Yes | — |
+| Settlements (Instant, On-Demand, Recon) & IIN | `RazorpaySettlements` | Yes | `settlement.processed` |
+| Partners (Accounts & Webhook Endpoints) | `RazorpayPartners` | Yes | `account.*` |
+| Documents (Multipart Upload & Fetch) | `RazorpayDocuments` | Yes | — |
+| Disputes (List, Fetch, Accept, Contest with Evidence) | `RazorpayDisputes` | Yes | `payment.dispute.*` |
+| Umbrella Re-export & Exhaustive `WebhookEvent` | `RazorpayKit` | Yes | All typed events |
+| Legacy Dictionary Routes (Deprecated) | `RazorpayLegacy` | Deprecated | — |
 
 
 ## LICENSE

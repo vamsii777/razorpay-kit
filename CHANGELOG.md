@@ -23,10 +23,14 @@ RazorpayKit 1.0.0 is a complete, modular, Swift 6–ready rewrite of the library
 
 ### Added
 
-- **Modular package architecture:** Split RazorpayKit into 20 focused library products so consumers can depend on `RazorpayKit` (umbrella) or only the modules they need:
+- **Modular package architecture:** Split RazorpayKit into 23 focused library products so consumers can depend on `RazorpayKit` (umbrella) or only the modules they need:
   - Core & Verification: `RazorpayCore`, `RazorpayVerification`
-  - Feature modules: `RazorpayPayments`, `RazorpayOrders`, `RazorpayRefunds`, `RazorpayCustomers`, `RazorpaySettlements`, `RazorpayItems`, `RazorpayInvoices`, `RazorpaySubscriptions`, `RazorpayAddons`, `RazorpayProducts`, `RazorpayTokens`, `RazorpayCards`, `RazorpayPaymentLinks`, `RazorpayQRCodes`, `RazorpayRoute`, `RazorpaySmartCollect`, `RazorpayPartners`
-  - Compatibility: `RazorpayLegacy`
+  - Feature modules: `RazorpayPayments`, `RazorpayOrders`, `RazorpayRefunds`, `RazorpayCustomers`, `RazorpaySettlements`, `RazorpayItems`, `RazorpayInvoices`, `RazorpaySubscriptions`, `RazorpayAddons`, `RazorpayProducts`, `RazorpayTokens`, `RazorpayCards`, `RazorpayPaymentLinks`, `RazorpayQRCodes`, `RazorpayRoute`, `RazorpaySmartCollect`, `RazorpayPartners`, `RazorpayDocuments`, `RazorpayDisputes`
+  - Umbrella & Compatibility: `RazorpayKit`, `RazorpayLegacy`
+- **Multipart file uploads (`vapor/multipart-kit`):** Added CRLF-safe `multipart/form-data` support in `RazorpayCore` (using standalone `vapor/multipart-kit`, zero Vapor framework dependency) powering `RazorpayDocuments` (`POST /v1/documents`) and `RazorpayRoute` account/stakeholder document uploads.
+- **Disputes & Documents (`RazorpayDisputes`, `RazorpayDocuments`):** Added typed document upload/fetch and dispute list/fetch/accept/contest (with full `Evidence` model) plus all 6 `payment.dispute.*` webhooks.
+- **Recurring & Auto-Debit:** Added `Order.TokenOptions` (eMandate, UPI Autopay, NACH), `orders.notify(_:_:options:)`, `order.notification.*` webhooks, full `Token` lifecycle (`create`, `cancel`, `pause`, `resume`, `fetch`, `delete`, `transactionalData`), and `AuthLink` create/cancel in `RazorpaySubscriptions`.
+- **Customer Eligibility & Route Documents:** Added `customers.checkEligibility` / `fetchEligibility` and `linkedAccounts` multipart account/stakeholder document upload and retrieval.
 - **Typed models across all Razorpay APIs:** Full `Codable`, `Sendable`, and `Equatable` models for Payments (including downtimes, VPA, cards, methods, OTP, recurring/JSON create), Orders, Refunds, Customers (including bank accounts), Settlements (instant & recon) + IIN lookup, Items, Invoices, Subscriptions/Plans, Addons, Products, Tokens, Cards, Payment Links, QR Codes, Route (transfers, reversals, linked accounts, stakeholders), Smart Collect (virtual accounts, fund accounts), and Partners (accounts & webhook management).
 - **Typed Webhook verification (`RazorpayVerification`):** `razorpay.webhooks.verify(_:signature:)` decodes verified payloads into a strongly typed `WebhookEvent` enum covering payments, orders, refunds, subscriptions, invoices, settlements, tokens, payment links, QR codes, Route, and Smart Collect. Added `razorpay.verify(...)` helpers for Checkout and Payment Link signatures.
 - **DocC documentation:** Added per-module DocC catalogs, a "Choosing Modules" guide, Vapor integration guide, and a 0.x-to-1.0 migration guide, verified with `scripts/check-docs.sh`.
