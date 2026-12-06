@@ -31,6 +31,8 @@ let features: [(String, [String])] = [
     ("RazorpayRoute", []),
     ("RazorpaySmartCollect", ["RazorpayPayments"]),
     ("RazorpayPartners", []),
+    ("RazorpayDocuments", []),
+    ("RazorpayDisputes", ["RazorpayDocuments", "RazorpayPayments"]),
     ("RazorpayLegacy", []),
 ]
 

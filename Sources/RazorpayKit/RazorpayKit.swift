@@ -20,4 +20,6 @@
 @_exported import RazorpayRoute
 @_exported import RazorpaySmartCollect
 @_exported import RazorpayPartners
+@_exported import RazorpayDocuments
+@_exported import RazorpayDisputes
 @_exported import RazorpayLegacy

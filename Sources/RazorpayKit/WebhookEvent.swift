@@ -12,6 +12,7 @@ import RazorpaySubscriptions
 import RazorpayInvoices
 import RazorpaySettlements
 import RazorpayPartners
+import RazorpayDisputes
 
 /// Every webhook this SDK models, as one exhaustive enum. Available with `import RazorpayKit`.
 ///
@@ -70,6 +71,12 @@ public enum WebhookEvent: Sendable, Hashable {
     case accountNeedsClarification(Account)
     case accountSuspended(Account)
     case accountRejected(Account)
+    case paymentDisputeCreated(Dispute, Payment?)
+    case paymentDisputeWon(Dispute, Payment?)
+    case paymentDisputeLost(Dispute, Payment?)
+    case paymentDisputeClosed(Dispute, Payment?)
+    case paymentDisputeUnderReview(Dispute, Payment?)
+    case paymentDisputeActionRequired(Dispute, Payment?)
     /// An event this SDK does not model yet, with its raw `payload`.
     case unknown(name: String, payload: JSONValue)
 
@@ -121,6 +128,12 @@ public enum WebhookEvent: Sendable, Hashable {
         case .accountNeedsClarification: return RazorpayWebhook.Name.accountNeedsClarification.rawValue
         case .accountSuspended: return RazorpayWebhook.Name.accountSuspended.rawValue
         case .accountRejected: return RazorpayWebhook.Name.accountRejected.rawValue
+        case .paymentDisputeCreated: return RazorpayWebhook.Name.paymentDisputeCreated.rawValue
+        case .paymentDisputeWon: return RazorpayWebhook.Name.paymentDisputeWon.rawValue
+        case .paymentDisputeLost: return RazorpayWebhook.Name.paymentDisputeLost.rawValue
+        case .paymentDisputeClosed: return RazorpayWebhook.Name.paymentDisputeClosed.rawValue
+        case .paymentDisputeUnderReview: return RazorpayWebhook.Name.paymentDisputeUnderReview.rawValue
+        case .paymentDisputeActionRequired: return RazorpayWebhook.Name.paymentDisputeActionRequired.rawValue
         case .unknown(let name, _): return name
         }
     }
@@ -137,7 +150,7 @@ public enum WebhookEvent: Sendable, Hashable {
     public var payment: Payment? {
         switch self {
         case .paymentAuthorized(let p), .paymentCaptured(let p), .paymentFailed(let p), .orderPaid(_, let p): return p
-        case .paymentLinkPaid(_, let p), .paymentLinkPartiallyPaid(_, let p), .qrCodeCredited(_, let p), .virtualAccountCredited(_, let p, _), .subscriptionAuthenticated(_, let p), .subscriptionActivated(_, let p), .subscriptionCharged(_, let p), .subscriptionCompleted(_, let p), .subscriptionUpdated(_, let p), .subscriptionPending(_, let p), .subscriptionHalted(_, let p), .subscriptionCancelled(_, let p), .subscriptionPaused(_, let p), .subscriptionResumed(_, let p), .invoicePaid(_, let p), .invoicePartiallyPaid(_, let p): return p
+        case .paymentLinkPaid(_, let p), .paymentLinkPartiallyPaid(_, let p), .qrCodeCredited(_, let p), .virtualAccountCredited(_, let p, _), .subscriptionAuthenticated(_, let p), .subscriptionActivated(_, let p), .subscriptionCharged(_, let p), .subscriptionCompleted(_, let p), .subscriptionUpdated(_, let p), .subscriptionPending(_, let p), .subscriptionHalted(_, let p), .subscriptionCancelled(_, let p), .subscriptionPaused(_, let p), .subscriptionResumed(_, let p), .invoicePaid(_, let p), .invoicePartiallyPaid(_, let p), .paymentDisputeCreated(_, let p), .paymentDisputeWon(_, let p), .paymentDisputeLost(_, let p), .paymentDisputeClosed(_, let p), .paymentDisputeUnderReview(_, let p), .paymentDisputeActionRequired(_, let p): return p
         default: return nil
         }
     }
@@ -197,6 +210,12 @@ public enum WebhookEvent: Sendable, Hashable {
         case .accountNeedsClarification: return e(Account.self).map(Self.accountNeedsClarification)
         case .accountSuspended: return e(Account.self).map(Self.accountSuspended)
         case .accountRejected: return e(Account.self).map(Self.accountRejected)
+        case .paymentDisputeCreated: return e(Dispute.self).flatMap { d in o(Payment.self).map { .paymentDisputeCreated(d, $0) } }
+        case .paymentDisputeWon: return e(Dispute.self).flatMap { d in o(Payment.self).map { .paymentDisputeWon(d, $0) } }
+        case .paymentDisputeLost: return e(Dispute.self).flatMap { d in o(Payment.self).map { .paymentDisputeLost(d, $0) } }
+        case .paymentDisputeClosed: return e(Dispute.self).flatMap { d in o(Payment.self).map { .paymentDisputeClosed(d, $0) } }
+        case .paymentDisputeUnderReview: return e(Dispute.self).flatMap { d in o(Payment.self).map { .paymentDisputeUnderReview(d, $0) } }
+        case .paymentDisputeActionRequired: return e(Dispute.self).flatMap { d in o(Payment.self).map { .paymentDisputeActionRequired(d, $0) } }
         default: return .success(.unknown(name: w.name.rawValue, payload: w.payload))
         }
     }
