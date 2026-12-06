@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-12-06
 
 RazorpayKit 1.0.0 is a complete, modular, Swift 6–ready rewrite of the library with strongly typed models, strict concurrency, constant-time signature verification, and zero framework lock-in.
 
